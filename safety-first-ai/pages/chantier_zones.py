@@ -5,7 +5,7 @@ from components.style import inject_css
 from components.nav import chantier_topbar
 from components.cards import risk_badge
 from database.db import (get_chantier, get_zones, get_workers,
-                          get_camera_alerts, create_camera_alert, create_zone)
+                          get_camera_alerts, create_camera_alert, create_zone, create_alert)
 from core.camera_detection import capture_frame, analyze_frame, get_latest_violations
 
 inject_css()
@@ -96,13 +96,18 @@ else:
         if frame is not None:
             rgb_frame, violations = analyze_frame(frame, zone_id=zone_id)
 
-            # Log any new violations to the database
             for v in violations:
                 create_camera_alert(
                     zone_id,
                     v["violation_type"],
                     v["risk_level"],
                     v.get("screenshot_path"),
+                )
+                label = VIOLATION_LABELS.get(v["violation_type"], v["violation_type"])
+                create_alert(
+                    ch_id, "Camra",
+                    f"Violation camera : {label} — Zone {selected_name}",
+                    v["risk_level"],
                 )
 
             st.image(rgb_frame, caption=f"Camera — {selected_name}", use_container_width=True)
@@ -115,6 +120,12 @@ else:
                     v["violation_type"],
                     v["risk_level"],
                     v.get("screenshot_path"),
+                )
+                label = VIOLATION_LABELS.get(v["violation_type"], v["violation_type"])
+                create_alert(
+                    ch_id, "Camra",
+                    f"Violation camera : {label} — Zone {selected_name}",
+                    v["risk_level"],
                 )
             st.markdown(
                 "<div style='background:#F1EFE8;border-radius:10px;padding:3rem 1rem;"

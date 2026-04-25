@@ -3,7 +3,7 @@ from components.style import inject_css
 from components.nav import chantier_topbar
 from components.cards import worker_row, smartwatch_card
 from database.db import (get_chantier, get_workers, get_zones,
-                          get_latest_vitals, create_worker, insert_vitals)
+                          get_latest_vitals, create_worker, insert_vitals, create_alert)
 from core.smartwatch_simulator import generate_vitals, get_worker_status
 
 inject_css()
@@ -37,6 +37,14 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# Track previous worker statuses to fire alerts only on state change
+_prev_key = f"sw_prev_status_{ch_id}"
+if _prev_key not in st.session_state:
+    st.session_state[_prev_key] = {}
+prev_statuses = st.session_state[_prev_key]
+
+ALERT_LEVELS = {"Critique", "lev"}
+
 #  Smartwatch simulator grid
 if not workers:
     st.info("Aucun travailleur enregistr pour ce chantier.")
@@ -46,6 +54,28 @@ else:
         new_vitals = generate_vitals(w["id"])
         insert_vitals(w["id"], **new_vitals)
         status = get_worker_status(new_vitals)
+
+        # Fire alert only when status enters a bad level (state change)
+        wid = w["id"]
+        if status in ALERT_LEVELS and prev_statuses.get(wid) not in ALERT_LEVELS:
+            hr   = new_vitals.get("heart_rate", "?")
+            o2   = new_vitals.get("oxygen_level", "?")
+            temp = new_vitals.get("body_temperature", "?")
+            fall = new_vitals.get("fall_detected", 0)
+            name = f"{w.get('prenom','')} {w.get('nom','')} ({w.get('badge','')})"
+            if fall:
+                desc = f"Chute detectee — {name}"
+            elif isinstance(hr, (int, float)) and hr > 130:
+                desc = f"FC critique : {hr} bpm — {name}"
+            elif isinstance(o2, (int, float)) and o2 < 91:
+                desc = f"SpO2 bas : {o2}% — {name}"
+            elif isinstance(temp, (int, float)) and temp > 38.5:
+                desc = f"Temperature corporelle : {temp}C — {name}"
+            else:
+                desc = f"Sante critique — {name}"
+            create_alert(ch_id, "Smartwatch", desc, status)
+        prev_statuses[wid] = status
+
         cards_html += smartwatch_card(w, new_vitals, status).strip()
 
     st.markdown(
