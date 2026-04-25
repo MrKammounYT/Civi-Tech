@@ -1,0 +1,194 @@
+{
+  "timestamp": "2026-04-25T13:02:12.476259+00:00",
+  "workers": [
+    {
+      "badge_id": "W-001",
+      "name": "Ahmed Salah",
+      "zone": "A",
+      "heart_rate": 85,
+      "o2": 96.7,
+      "temperature": 36.9,
+      "breathing_rate": 15.9,
+      "movement": "active",
+      "status": "normal",
+      "hr_class": "normal",
+      "o2_class": "normal",
+      "temp_class": "normal",
+      "br_class": "normal",
+      "impact_detected": false,
+      "stopped_ticks": 0
+    },
+    {
+      "badge_id": "W-002",
+      "name": "Maria Gonzalez",
+      "zone": "A",
+      "heart_rate": 94,
+      "o2": 98.9,
+      "temperature": 36.6,
+      "breathing_rate": 16.6,
+      "movement": "active",
+      "status": "normal",
+      "hr_class": "normal",
+      "o2_class": "normal",
+      "temp_class": "normal",
+      "br_class": "normal",
+      "impact_detected": false,
+      "stopped_ticks": 0
+    },
+    {
+      "badge_id": "W-003",
+      "name": "James Okafor",
+      "zone": "B",
+      "heart_rate": 49,
+      "o2": 93.3,
+      "temperature": 37.0,
+      "breathing_rate": 17.0,
+      "movement": "active",
+      "status": "warning",
+      "hr_class": "warning",
+      "o2_class": "warning",
+      "temp_class": "normal",
+      "br_class": "normal",
+      "impact_detected": false,
+      "stopped_ticks": 0
+    },
+    {
+      "badge_id": "W-004",
+      "name": "Lin Wei",
+      "zone": "B",
+      "heart_rate": 88,
+      "o2": 98.6,
+      "temperature": 37.2,
+      "breathing_rate": 16.7,
+      "movement": "active",
+      "status": "normal",
+      "hr_class": "normal",
+      "o2_class": "normal",
+      "temp_class": "normal",
+      "br_class": "normal",
+      "impact_detected": false,
+      "stopped_ticks": 0
+    },
+    {
+      "badge_id": "W-005",
+      "name": "Fatima Ndiaye",
+      "zone": "C",
+      "heart_rate": 81,
+      "o2": 97.1,
+      "temperature": 36.8,
+      "breathing_rate": 18.3,
+      "movement": "active",
+      "status": "normal",
+      "hr_class": "normal",
+      "o2_class": "normal",
+      "temp_class": "normal",
+      "br_class": "normal",
+      "impact_detected": false,
+      "stopped_ticks": 0
+    },
+    {
+      "badge_id": "W-006",
+      "name": "Carlos Rossi",
+      "zone": "C",
+      "heart_rate": 114,
+      "o2": 96.9,
+      "temperature": 36.8,
+      "breathing_rate": 15.8,
+      "movement": "stopped",
+      "status": "warning",
+      "hr_class": "warning",
+      "o2_class": "normal",
+      "temp_class": "normal",
+      "br_class": "normal",
+      "impact_detected": true,
+      "stopped_ticks": 4
+    },
+    {
+      "badge_id": "W-007",
+      "name": "Priya Sharma",
+      "zone": "A",
+      "heart_rate": 103,
+      "o2": 97.0,
+      "temperature": 36.8,
+      "breathing_rate": 20.0,
+      "movement": "active",
+      "status": "warning",
+      "hr_class": "warning",
+      "o2_class": "normal",
+      "temp_class": "normal",
+      "br_class": "warning",
+      "impact_detected": false,
+      "stopped_ticks": 0
+    }
+  ],
+  "alerts": [],
+  "thresholds": {
+    "heart_rate": {
+      "normal": {
+        "low": 60,
+        "high": 100
+      },
+      "warning": {
+        "tachy": [
+          101,
+          120
+        ],
+        "brady": [
+          40,
+          49
+        ]
+      },
+      "critical": {
+        "tachy_above": 120,
+        "brady_below": 40
+      }
+    },
+    "o2": {
+      "normal": {
+        "low": 95.0,
+        "high": 100
+      },
+      "warning": {
+        "low": 90.0,
+        "high": 94.9
+      },
+      "critical": {
+        "below": 90.0
+      }
+    },
+    "temperature": {
+      "normal": {
+        "low": 36.1,
+        "high": 37.5
+      },
+      "warning": {
+        "hyper": [
+          37.5,
+          38.5
+        ],
+        "hypo": [
+          35.5,
+          36.1
+        ]
+      },
+      "critical": {
+        "hyper_above": 38.5,
+        "hypo_below": 35.0
+      }
+    },
+    "breathing_rate": {
+      "normal": {
+        "low": 12,
+        "high": 20
+      },
+      "warning": {
+        "low": 21,
+        "high": 25
+      },
+      "critical": {
+        "tachy_above": 25,
+        "brady_below": 8
+      }
+    }
+  }
+}

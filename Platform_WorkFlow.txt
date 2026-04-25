@@ -1,0 +1,23 @@
+1. Login page
+The user lands on a simple login form — email + password. On success, they're redirected to the Dashboard. Nothing fancy here, just authentication.
+
+2. Dashboard (home page)
+This is the first real screen after login. It has two responsibilities:
+Global alert panel at the top — shows all active alerts across every chantier the user manages. Critical ones appear first (red), then Élevé (orange), Moyen (yellow), Faible (green). This gives the user an immediate overview of the overall safety situation without having to click into anything.
+Chantier cards grid below — each chantier the user owns is displayed as a card showing its name, location, type of work, current global risk score, and a quick count of active alerts and workers. The user clicks any card to enter that chantier's dedicated page.
+
+3. Chantier detail page (shared header)
+When the user clicks a chantier card, they land on its detail page. This page has a persistent header that stays visible regardless of which sub-section you're in. That header contains the chantier's name and status, a row of key stats (total workers, active alerts, global risk score), a live risk distribution chart, and a recent alerts feed.
+Below that header, three navigation tabs split the page into sub-sections.
+
+4. Chantier / Workers
+This tab is about the people on the chantier. It shows a table of every worker assigned to this chantier — their name, badge, current zone, EPI conformity status, and their real-time smartwatch vitals (heart rate, oxygen level, body temperature, movement status). Workers in a critical biometric state are highlighted in red. The user can add workers here and see who is currently active, resting, or in an emergency state.
+
+5. Chantier / Zones
+This tab is about the physical areas of the chantier. Each zone (Grutage, Excavation, Hauteur, etc.) has its own card showing its danger level, how many workers are currently inside it, and any camera alerts that were triggered in that zone. If YOLOv8 detected a violation (no helmet, person too close to crane), the screenshot and violation type appear here. This gives the user a spatial view of where the risk is concentrated.
+
+6. Chantier / Tasks
+This is the task management tab. The user sees all tasks for this chantier, grouped by category (Génie civil, Sécurité, etc.). Each task row shows the task name, a description, the workers assigned to it, the effectif count (number of workers on that task), and the task's risk level. The user can add new tasks, assign workers from the available pool, and update the effectif. This is where the project planning side of the chantier lives.
+
+How it all connects
+The AI model's predictions feed into the alert panel on the Dashboard and into the risk badges on each chantier card. The smartwatch simulator feeds the Workers tab in real time. The YOLOv8 camera detection feeds the Zones tab. Everything the IT team builds plugs into this navigation structure — the Dashboard sees everything, and each chantier page gives a focused, drillable view of that specific site.

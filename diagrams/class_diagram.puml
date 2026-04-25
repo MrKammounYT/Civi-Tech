@@ -1,0 +1,254 @@
+@startuml Safety-First AI — Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam classBorderThickness 0.5
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #888780
+skinparam classHeaderBackgroundColor #E1F5EE
+skinparam classFontStyle bold
+skinparam classFontSize 13
+skinparam classAttributeFontSize 11
+skinparam ArrowColor #5DCAA5
+skinparam ArrowThickness 1.2
+skinparam NoteBackgroundColor #FAEEDA
+skinparam NoteBorderColor #EF9F27
+skinparam roundCorner 8
+
+' ─────────────────────────────
+' CLASSES
+' ─────────────────────────────
+
+class User {
+    + id : UUID
+    + nom : String
+    + email : String
+    + mot_de_passe : String <<hashed>>
+    + role : Enum {Admin, Chef, Inspecteur}
+    + created_at : DateTime
+    --
+    + login() : Token
+    + logout() : void
+    + createChantier() : Chantier
+    + getChantiers() : List<Chantier>
+}
+
+class Chantier {
+    + id : UUID
+    + nom : String
+    + localisation : String
+    + type_travaux : Enum
+    + date_debut : Date
+    + date_fin : Date
+    + statut : Enum {Actif, Suspendu, Terminé}
+    + score_risque_global : Enum
+    --
+    + addWorker() : Worker
+    + addZone() : Zone
+    + addTask() : Task
+    + getRiskScore() : Enum
+    + getActiveAlerts() : List<Alert>
+    + exportPredictions() : CSV
+}
+
+class Zone {
+    + id : UUID
+    + nom : String
+    + type : Enum {Grutage, Excavation, Hauteur, ...}
+    + niveau_danger : Enum
+    + capacite_max : Integer
+    + coordonnees : String
+    --
+    + getWorkers() : List<Worker>
+    + getCameraAlerts() : List<CameraAlert>
+    + getRiskLevel() : Enum
+}
+
+class Worker {
+    + id : UUID
+    + badge : String
+    + nom : String
+    + prenom : String
+    + poste : String
+    + epi_status : Enum {Conforme, NonConforme}
+    --
+    + getSmartwatch() : SmartwatchData
+    + getAlerts() : List<Alert>
+    + getCurrentZone() : Zone
+    + getStatus() : Enum
+}
+
+class Task {
+    + id : UUID
+    + nom : String
+    + description : String
+    + categorie : String
+    + effectif : Integer
+    + statut : Enum {EnCours, Terminée, Suspendue}
+    + risk_level : Enum
+    --
+    + assignWorker(w : Worker) : void
+    + removeWorker(w : Worker) : void
+    + getAssignedWorkers() : List<Worker>
+    + getRiskLevel() : Enum
+}
+
+class SmartwatchData {
+    + id : UUID
+    + timestamp : DateTime
+    + heart_rate : Integer
+    + oxygen_level : Integer
+    + body_temperature : Float
+    + breathing_rate : Integer
+    + mouvement : Enum {Active, Slow, Stopped}
+    + fall_detected : Boolean
+    --
+    + getStatus() : Enum
+    + triggerAlert() : Alert
+    + isEmergency() : Boolean
+}
+
+class CameraAlert {
+    + id : UUID
+    + timestamp : DateTime
+    + violation_type : Enum
+    + risk_level : Enum
+    + screenshot_path : String
+    + zone_id : UUID
+    + bounding_box : JSON
+    + statut : Enum {Actif, Résolu}
+    --
+    + getAnnotatedFrame() : Image
+    + resolve() : void
+    + notifyChef() : void
+}
+
+class Alert {
+    + id : UUID
+    + timestamp : DateTime
+    + source : Enum {Smartwatch, Caméra, ModèleIA}
+    + description : String
+    + risk_level : Enum
+    + statut : Enum {Actif, Résolu}
+    --
+    + resolve() : void
+    + escalate() : void
+}
+
+class AIPrediction {
+    + id : UUID
+    + timestamp : DateTime
+    + score_risque_predicted : Enum
+    + confidence : Float
+    + model_used : String
+    + shap_explanation : String
+    + validation_terrain : Enum {Conforme, NonConforme, EnAttente}
+    --
+    + getExplanation() : String
+    + validate() : void
+}
+
+class RapportInspection {
+    + id : UUID
+    + date : DateTime
+    + inspecteur_id : UUID
+    + rapport_texte : Text
+    + epi_manquants : Integer
+    + temperature : Float
+    + vent_kmh : Float
+    + effectif : Integer
+    --
+    + extractKeywords() : List<String>
+    + getNLPAlerts() : List<Alert>
+    + computeRiskFeatures() : JSON
+}
+
+' ─────────────────────────────
+' ENUMERATIONS
+' ─────────────────────────────
+
+enum RiskLevel {
+    FAIBLE
+    MOYEN
+    ÉLEVÉ
+    CRITIQUE
+}
+
+enum ViolationType {
+    SANS_CASQUE
+    SANS_GILET
+    ZONE_CRANE
+    SURPOPULATION_DANGER
+}
+
+enum TypeTravaux {
+    GRUTAGE
+    EXCAVATION
+    COFFRAGE
+    DÉMOLITION
+    SOUDURE
+    TRAVAIL_EN_HAUTEUR
+}
+
+enum ModelType {
+    RANDOM_FOREST
+    XGBOOST
+}
+
+' ─────────────────────────────
+' RELATIONSHIPS
+' ─────────────────────────────
+
+User "1" o-- "0..*" Chantier : owns >
+
+Chantier "1" *-- "1..*" Zone : contains >
+Chantier "1" *-- "1..*" Worker : employs >
+Chantier "1" *-- "0..*" Task : has >
+Chantier "1" o-- "0..*" Alert : logs >
+Chantier "1" o-- "0..*" AIPrediction : has >
+Chantier "1" o-- "0..*" RapportInspection : has >
+
+Zone "1" o-- "0..*" Worker : assigned to >
+Zone "1" *-- "0..*" CameraAlert : detected in >
+
+Task "0..*" o-- "0..*" Worker : assigned to >
+
+Worker "1" *-- "1" SmartwatchData : wears >
+
+SmartwatchData "1" ..> "0..*" Alert : triggers >
+CameraAlert "1" ..> "0..*" Alert : generates >
+RapportInspection "1" ..> "1" AIPrediction : feeds >
+RapportInspection "1" ..> "0..*" Alert : generates >
+
+' ─────────────────────────────
+' NOTES
+' ─────────────────────────────
+
+note right of SmartwatchData
+  Critique si :
+  HR > 140 ou O2 < 90
+  Temp > 39°C ou BR > 25
+  Mouvement = Stopped
+end note
+
+note right of CameraAlert
+  Violations YOLOv8 :
+  Sans casque → Critique
+  Sans gilet  → Élevé
+  Zone grue   → Critique
+  Surpopulation → Élevé
+end note
+
+note right of AIPrediction
+  Best model : XGBoost
+  F1 = 0.6367
+  Confidence > 0.99
+  random_state = 42
+end note
+
+note right of Task
+  Lié au Chantier.
+  Effectif = nb travailleurs
+  affectés à cette tâche.
+end note
+
+@enduml
