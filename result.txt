@@ -1,0 +1,7 @@
+Total cells: 7
+Last cell source:
+import pickle, os
+os.makedirs("models", exist_ok=True)
+with open("models/xgboost_model.pkl", "wb") as f:
+    pickle.dump(xgb_model, f)
+print("Model saved to models/xgboost_model.pkl")
