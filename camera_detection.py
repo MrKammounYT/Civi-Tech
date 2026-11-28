@@ -91,54 +91,33 @@ from typing import Any
 
 import cv2
 import numpy as np
-import torch
-from ultralytics.nn.tasks import DetectionModel
-torch.serialization.add_safe_globals([DetectionModel])
 
-# ── PATCH PyTorch 2.6 compatibility ──────────────────────────────────────────
+# ──────────────────────────────────────────────────────────────────────────────
+# PYTORCH 2.6 COMPATIBILITY PATCH
+# PyTorch 2.6 changed torch.load() to weights_only=True by default, which
+# blocks loading YOLOv8 checkpoints. This patch allowlists the required class.
+# ──────────────────────────────────────────────────────────────────────────────
 import torch
 import torch.serialization
-from ultralytics.nn.tasks import DetectionModel
-
-torch.serialization.add_safe_globals([DetectionModel])
-# ─────────────────────────────────────────────────────────────────────────────
-
-from ultralyticsplus import YOLO, render_result
-
-# load model
-model = YOLO('keremberke/yolov8n-hard-hat-detection')
-
-# set model parameters
-model.overrides['conf'] = 0.25
-model.overrides['iou'] = 0.45
-model.overrides['agnostic_nms'] = False
-model.overrides['max_det'] = 1000
-
-# test sur webcam (index 0)
-image = 0  # webcam
-results = model.predict(image, show=True, stream=True)
-for result in results:
-    print(result.boxes)
-
-
-
-
-
+try:
+    from ultralytics.nn.tasks import DetectionModel
+    torch.serialization.add_safe_globals([DetectionModel])
+except Exception:
+    pass  # ultralytics not installed yet — error will surface at model load time
+# ──────────────────────────────────────────────────────────────────────────────
 
 # ──────────────────────────────────────────────────────────────────────────────
 # CONFIGURATION  ← Edit these variables to adapt to your setup
 # ──────────────────────────────────────────────────────────────────────────────
 
 # Hugging Face model identifier OR local path to a .pt file.
-# Change to "keremberke/yolov8m-hard-hat-detection" for more accuracy (needs GPU).
-# Using keremberke/yolov8n-hard-hat-detection (nano — fast, CPU-friendly).
-MODEL_ID: str = "keremberke/yolov8n-hard-hat-detection"
+MODEL_DIR = Path("models")
+MODEL_ID: str = str(MODEL_DIR / "yolov8n.pt") if (MODEL_DIR / "yolov8n.pt").exists() else "yolov8n.pt"
 
-# Set to True to load a SECOND model for vest detection when the primary model
-# does not include vest classes. The second model runs only on the person ROIs
-# extracted by the first model — fast enough even on CPU.
-CHAIN_MODELS: bool = False
-MODEL_ID_VEST: str = "keremberke/yolov8n-hard-hat-detection"  # replace with vest model
+# Set to True to load a SECOND model for fall detection.
+# The second model runs only on person ROIs detected by the primary model.
+CHAIN_MODELS: bool = True
+MODEL_ID_VEST: str = str(MODEL_DIR / "yolov8n-pose.pt") if (MODEL_DIR / "yolov8n-pose.pt").exists() else "yolov8n-pose.pt"  # fall detection model
 
 # Webcam index (0 = built-in, 1 = external). Or set to a video file path string.
 # Example: VIDEO_SOURCE = "site_video.mp4"
@@ -209,6 +188,12 @@ CLASS_MAPPING: dict[str, dict[str, Any]] = {
         "level":     "high",
         "color_bgr": (0, 128, 255),    # Orange
         "message_fr": "🦺 Travailleur sans gilet de sécurité — ÉLEVÉ",
+    },
+    "FALLEN": {
+        "substrings": ["fall", "fallen", "lying", "down", "passed_out"],
+        "level":     "critical",
+        "color_bgr": (0, 0, 255),      # Red
+        "message_fr": "🚨 Travailleur au sol – CHUTE DÉTECTÉE",
     },
     "HELMET": {
         "substrings": ["hardhat", "hard-hat", "hard_hat", "helmet", "casque"],
@@ -345,9 +330,19 @@ def save_screenshot(frame: np.ndarray) -> str:
 def write_alerts_json(alerts: list[dict]) -> None:
     """Atomically overwrites camera_alerts.json with the current alert list."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    content = json.dumps(alerts, indent=2, ensure_ascii=False)
     tmp = ALERTS_JSON.with_suffix(".tmp")
-    tmp.write_text(json.dumps(alerts, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.write_text(content, encoding="utf-8")
     tmp.replace(ALERTS_JSON)
+
+    sub_data = Path("safety-first-ai/data")
+    if sub_data.exists():
+        try:
+            sub_tmp = (sub_data / "camera_alerts.tmp")
+            sub_tmp.write_text(content, encoding="utf-8")
+            sub_tmp.replace(sub_data / "camera_alerts.json")
+        except Exception:
+            pass
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -437,7 +432,7 @@ def main() -> None:
     vest_model       = None
     vest_class_index = {}
     if CHAIN_MODELS:
-        print(f"[camera] Loading secondary vest model: {MODEL_ID_VEST}")
+        print(f"[camera] Loading secondary fall-detection model: {MODEL_ID_VEST}")
         vest_model       = YOLO(MODEL_ID_VEST)
         vest_class_index = build_class_index(vest_model.names)
 
@@ -552,41 +547,40 @@ def main() -> None:
                     short_label = alert_type.replace("_", " ")
                     draw_box(display_frame, x1, y1, x2, y2, short_label, color, conf)
 
-            # ── 5d. Chained vest model on person ROIs (optional) ─────────
+            # ── 5d. Chained fall-detection model on person ROIs (optional) ──
             if CHAIN_MODELS and vest_model is not None and person_boxes:
                 for (px1, py1, px2, py2) in person_boxes:
-                    # Crop the person region
+                    # Crop the person region from the frame
                     roi = frame[max(0, py1):py2, max(0, px1):px2]
                     if roi.size == 0:
                         continue
-                    vest_results = vest_model.predict(
+                    fall_results = vest_model.predict(
                         source=roi, imgsz=IMGSZ, conf=CONF_PPE, verbose=False
                     )
-                    for vr in vest_results:
-                        if vr.boxes is None:
+                    for fr_ in fall_results:
+                        if fr_.boxes is None:
                             continue
-                        for vbox in vr.boxes:
-                            vcls    = int(vbox.cls[0])
-                            vconf   = float(vbox.conf[0])
-                            vtype   = vest_class_index.get(vcls)
-                            if vtype not in ("NO_VEST", "VEST"):
-                                continue
-                            vcfg  = CLASS_MAPPING[vtype]
+                        for vbox in fr_.boxes:
+                            vcls   = int(vbox.cls[0])
+                            vconf  = float(vbox.conf[0])
+                            vtype  = vest_class_index.get(vcls)
+                            if vtype != "FALLEN":
+                                continue   # only raise alert for fallen workers
+                            vcfg = CLASS_MAPPING["FALLEN"]
                             # Re-map ROI coords back to full frame
                             vx1, vy1, vx2, vy2 = (int(v) for v in vbox.xyxy[0])
                             fx1, fy1 = px1 + vx1, py1 + vy1
                             fx2, fy2 = px1 + vx2, py1 + vy2
                             draw_box(display_frame, fx1, fy1, fx2, fy2,
-                                     vtype, vcfg["color_bgr"], vconf)
-                            if vcfg["level"] == "high":
-                                current_alerts.append({
-                                    "type":       vtype,
-                                    "level":      "high",
-                                    "message_fr": vcfg["message_fr"],
-                                    "bbox":       [fx1, fy1, fx2, fy2],
-                                    "confidence": round(vconf, 3),
-                                    "timestamp":  datetime.now(timezone.utc).isoformat(),
-                                })
+                                     "CHUTE DÉTECTÉE", vcfg["color_bgr"], vconf)
+                            current_alerts.append({
+                                "type":       "FALLEN",
+                                "level":      "critical",
+                                "message_fr": vcfg["message_fr"],
+                                "bbox":       [fx1, fy1, fx2, fy2],
+                                "confidence": round(vconf, 3),
+                                "timestamp":  datetime.now(timezone.utc).isoformat(),
+                            })
 
             # ── 5e. Draw danger zone overlay ──────────────────────────────
             draw_danger_zone(display_frame, danger_zone, zone_triggered)
@@ -609,6 +603,8 @@ def main() -> None:
 
             # ── 5h. Save latest annotated frame for dashboard ─────────────
             cv2.imwrite(str(LATEST_FRAME), display_frame)
+            if Path("safety-first-ai/data").exists():
+                cv2.imwrite(str(Path("safety-first-ai/data/latest_frame.jpg")), display_frame)
             latest_annotated = display_frame
 
             # ── 5i. Save screenshot on critical alerts (throttled) ────────
@@ -651,4 +647,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

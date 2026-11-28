@@ -43,11 +43,11 @@ if _prev_key not in st.session_state:
     st.session_state[_prev_key] = {}
 prev_statuses = st.session_state[_prev_key]
 
-ALERT_LEVELS = {"Critique", "lev"}
+ALERT_LEVELS = {"Critique", "Élevé", "Elev", "lev"}
 
 #  Smartwatch simulator grid
 if not workers:
-    st.info("Aucun travailleur enregistr pour ce chantier.")
+    st.info("Aucun travailleur enregistré pour ce chantier.")
 else:
     cards_html = ""
     for w in workers:
@@ -64,15 +64,15 @@ else:
             fall = new_vitals.get("fall_detected", 0)
             name = f"{w.get('prenom','')} {w.get('nom','')} ({w.get('badge','')})"
             if fall:
-                desc = f"Chute detectee — {name}"
+                desc = f"Chute détectée — {name}"
             elif isinstance(hr, (int, float)) and hr > 130:
                 desc = f"FC critique : {hr} bpm — {name}"
             elif isinstance(o2, (int, float)) and o2 < 91:
                 desc = f"SpO2 bas : {o2}% — {name}"
             elif isinstance(temp, (int, float)) and temp > 38.5:
-                desc = f"Temperature corporelle : {temp}C — {name}"
+                desc = f"Température corporelle : {temp}°C — {name}"
             else:
-                desc = f"Sante critique — {name}"
+                desc = f"Santé critique — {name}"
             create_alert(ch_id, "Smartwatch", desc, status)
         prev_statuses[wid] = status
 
@@ -95,14 +95,14 @@ with st.expander("+ Ajouter un travailleur"):
             nom    = st.text_input("Nom")
             badge  = st.text_input("Badge (ex: W-015)")
         with c2:
-            prenom = st.text_input("Prnom")
+            prenom = st.text_input("Prénom")
             poste  = st.text_input("Poste")
         zone_nom = st.selectbox("Zone", list(zone_opts.keys())) if zone_opts else None
         if st.form_submit_button("Ajouter", type="primary"):
             if nom and prenom and badge:
                 zone_id = zone_opts.get(zone_nom) if zone_nom else None
                 create_worker(ch_id, zone_id, badge, nom, prenom, poste)
-                st.success(f"Travailleur {prenom} {nom} ajout.")
+                st.success(f"Travailleur {prenom} {nom} ajouté.")
                 st.rerun()
             else:
-                st.warning("Nom, prnom et badge sont obligatoires.")
+                st.warning("Nom, prénom et badge sont obligatoires.")

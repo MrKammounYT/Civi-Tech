@@ -622,9 +622,21 @@ def build_snapshot(workers: list[Worker]) -> dict:
 def output_file(snapshot: dict) -> None:
     """Ecriture atomique dans data/live_data.json."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    content = json.dumps(snapshot, indent=2, ensure_ascii=False)
     tmp = OUTPUT_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.write_text(content, encoding="utf-8")
     tmp.replace(OUTPUT_FILE)
+
+    # Sync to safety-first-ai/data/live_data.json if it exists
+    sub_data = Path("safety-first-ai/data")
+    if sub_data.exists():
+        sub_file = sub_data / "live_data.json"
+        sub_tmp = sub_data / "live_data.tmp"
+        try:
+            sub_tmp.write_text(content, encoding="utf-8")
+            sub_tmp.replace(sub_file)
+        except Exception:
+            pass
 
 
 def output_stdout(snapshot: dict) -> None:

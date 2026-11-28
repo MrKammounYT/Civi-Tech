@@ -105,34 +105,45 @@ else:
                 )
                 label = VIOLATION_LABELS.get(v["violation_type"], v["violation_type"])
                 create_alert(
-                    ch_id, "Camra",
-                    f"Violation camera : {label} — Zone {selected_name}",
+                    ch_id, "Caméra",
+                    f"Violation caméra : {label} — Zone {selected_name}",
                     v["risk_level"],
                 )
 
-            st.image(rgb_frame, caption=f"Camera — {selected_name}", use_container_width=True)
+            st.image(rgb_frame, caption=f"Caméra — {selected_name}", use_container_width=True)
         else:
-            # Camera not available: fall back to mock detection
-            violations = get_latest_violations(zone_id=zone_id)
-            for v in violations:
-                create_camera_alert(
-                    zone_id,
-                    v["violation_type"],
-                    v["risk_level"],
-                    v.get("screenshot_path"),
+            # Check if standalone detector is running and saved a latest frame
+            live_frame_candidates = [
+                Path("data/latest_frame.jpg"),
+                Path(__file__).resolve().parent.parent / "data" / "latest_frame.jpg",
+                Path(__file__).resolve().parent.parent.parent / "data" / "latest_frame.jpg",
+            ]
+            live_frame = next((p for p in live_frame_candidates if p.exists()), None)
+
+            if live_frame:
+                st.image(str(live_frame), caption=f"Flux caméra direct — {selected_name}", use_container_width=True)
+            else:
+                # Camera not available: fall back to mock detection
+                violations = get_latest_violations(zone_id=zone_id)
+                for v in violations:
+                    create_camera_alert(
+                        zone_id,
+                        v["violation_type"],
+                        v["risk_level"],
+                        v.get("screenshot_path"),
+                    )
+                    label = VIOLATION_LABELS.get(v["violation_type"], v["violation_type"])
+                    create_alert(
+                        ch_id, "Caméra",
+                        f"Violation caméra : {label} — Zone {selected_name}",
+                        v["risk_level"],
+                    )
+                st.markdown(
+                    "<div style='background:#F1EFE8;border-radius:10px;padding:3rem 1rem;"
+                    "text-align:center;color:#9B9690;font-size:0.85rem'>"
+                    "Caméra physique non connectée &mdash; simulation active</div>",
+                    unsafe_allow_html=True,
                 )
-                label = VIOLATION_LABELS.get(v["violation_type"], v["violation_type"])
-                create_alert(
-                    ch_id, "Camra",
-                    f"Violation camera : {label} — Zone {selected_name}",
-                    v["risk_level"],
-                )
-            st.markdown(
-                "<div style='background:#F1EFE8;border-radius:10px;padding:3rem 1rem;"
-                "text-align:center;color:#9B9690;font-size:0.85rem'>"
-                "Camera non disponible &mdash; simulation active</div>",
-                unsafe_allow_html=True,
-            )
 
     with col_info:
         st.markdown(
@@ -168,9 +179,9 @@ else:
             for v in violations:
                 label = VIOLATION_LABELS.get(v["violation_type"], v["violation_type"])
                 risk  = v["risk_level"]
-                bg    = {"Critique": "#FCEBEB", "lev": "#FAECE7",
+                bg    = {"Critique": "#FCEBEB", "Élevé": "#FAECE7", "Elev": "#FAECE7", "lev": "#FAECE7",
                          "Moyen": "#FAEEDA", "Faible": "#E1F5EE"}.get(risk, "#F8F7F4")
-                tc    = {"Critique": "#A32D2D", "lev": "#993C1D",
+                tc    = {"Critique": "#A32D2D", "Élevé": "#993C1D", "Elev": "#993C1D", "lev": "#993C1D",
                          "Moyen": "#854F0B", "Faible": "#0F6E56"}.get(risk, "#1A1916")
                 st.markdown(f"""
                 <div style='background:{bg};border-radius:6px;padding:0.5rem 0.75rem;
@@ -238,7 +249,7 @@ with st.expander("+ Ajouter une zone"):
             type_zone = st.selectbox("Type", ["Grutage", "Excavation", "Hauteur",
                                                "Coffrage", "Circulation", "Repos", "Securite"])
         with c2:
-            niveau   = st.selectbox("Niveau de danger", ["Faible", "Moyen", "lev", "Critique"])
+            niveau   = st.selectbox("Niveau de danger", ["Faible", "Moyen", "Élevé", "Critique"])
             capacite = st.number_input("Capacite max", min_value=1, value=10)
         if st.form_submit_button("Ajouter la zone", type="primary"):
             if nom_z.strip():

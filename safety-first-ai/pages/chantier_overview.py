@@ -47,7 +47,7 @@ c1, c2, c3, c4 = st.columns(4)
 with c1: st.markdown(metric_card("Travailleurs", len(workers)), unsafe_allow_html=True)
 with c2: st.markdown(metric_card("Zones", len(zones)), unsafe_allow_html=True)
 with c3: st.markdown(metric_card("Alertes actives", len(active),
-                                  risk_level="lev" if active else "Faible"), unsafe_allow_html=True)
+                                  risk_level="Élevé" if active else "Faible"), unsafe_allow_html=True)
 with c4: st.markdown(metric_card("Risque global", risk_g, risk_level=risk_g), unsafe_allow_html=True)
 
 st.markdown("<br>", unsafe_allow_html=True)
@@ -60,7 +60,7 @@ with col_gauge:
     st.plotly_chart(chantier_risk_gauge(risk_g), use_container_width=True)
 
 #  Recent alerts 
-st.markdown('<div class="section-header">Alertes rcentes</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header">Alertes récentes</div>', unsafe_allow_html=True)
 if not active:
     st.markdown("<div style='color:#9B9690;font-size:0.85rem'>Aucune alerte active</div>",
                 unsafe_allow_html=True)
@@ -69,12 +69,12 @@ for a in active[:10]:
     with col_a:
         st.markdown(alert_row(a), unsafe_allow_html=True)
     with col_b:
-        if st.button("R", key=f"ov_res_{a['id']}", help="Resoudre"):
+        if st.button("✓", key=f"ov_res_{a['id']}", help="Résoudre"):
             resolve_alert(a["id"])
             st.rerun()
 
 #  AI Predictions 
-st.markdown('<div class="section-header">Prdictions IA</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-header">Prédictions IA</div>', unsafe_allow_html=True)
 preds = get_predictions(ch_id)
 if preds:
     df = pd.DataFrame(preds)
@@ -94,18 +94,24 @@ if preds:
     if st.button("Sauvegarder validation", type="primary"):
         for _, row in edited.iterrows():
             update_validation_terrain(int(row["id"]), row.get("validation_terrain", "EnAttente"))
-        st.success("Validation sauvegarde.")
+        st.success("Validation sauvegardée.")
 
     st.markdown('<div class="section-header">Heatmap risques</div>', unsafe_allow_html=True)
     st.plotly_chart(risk_heatmap(preds), use_container_width=True)
 else:
-    st.markdown("<div style='color:#9B9690;font-size:0.85rem'>Aucune prdiction disponible.</div>",
+    st.markdown("<div style='color:#9B9690;font-size:0.85rem'>Aucune prédiction disponible.</div>",
                 unsafe_allow_html=True)
 
 #  SHAP image 
-shap_path = "assets/shap_summary.png"
-if os.path.exists(shap_path):
-    st.markdown('<div class="section-header">Explainabilit SHAP</div>', unsafe_allow_html=True)
+shap_candidates = [
+    Path("assets/shap_summary.png"),
+    Path(__file__).resolve().parent.parent / "assets" / "shap_summary.png",
+    Path("outputs/shap_summary.png"),
+    Path("../outputs/shap_summary.png"),
+]
+shap_path = next((str(p) for p in shap_candidates if p.exists()), None)
+if shap_path:
+    st.markdown('<div class="section-header">Explicabilité SHAP</div>', unsafe_allow_html=True)
     st.image(shap_path, use_container_width=True)
 
 #  AI Analysis
@@ -114,8 +120,8 @@ st.markdown('<div class="section-header">Analyse IA des risques</div>', unsafe_a
 csv_input_path  = Path("data")    / f"chantier_{ch_id}_input.csv"
 csv_output_path = Path("outputs") / f"chantier_{ch_id}_predictions.csv"
 
-RISK_BG = {"Critique": "#FCEBEB", "lev": "#FAECE7", "Moyen": "#FAEEDA", "Faible": "#E1F5EE"}
-RISK_TC = {"Critique": "#A32D2D", "lev": "#993C1D", "Moyen": "#854F0B", "Faible": "#0F6E56"}
+RISK_BG = {"Critique": "#FCEBEB", "Élevé": "#FAECE7", "Elev": "#FAECE7", "lev": "#FAECE7", "Moyen": "#FAEEDA", "Faible": "#E1F5EE"}
+RISK_TC = {"Critique": "#A32D2D", "Élevé": "#993C1D", "Elev": "#993C1D", "lev": "#993C1D", "Moyen": "#854F0B", "Faible": "#0F6E56"}
 
 # --- Upload ---
 uploaded = st.file_uploader(
@@ -127,7 +133,7 @@ uploaded = st.file_uploader(
 if uploaded is not None:
     csv_input_path.parent.mkdir(parents=True, exist_ok=True)
     csv_input_path.write_bytes(uploaded.read())
-    st.success(f"Fichier importe : {uploaded.name} ({uploaded.size // 1024 + 1} Ko)")
+    st.success(f"Fichier importé : {uploaded.name} ({uploaded.size // 1024 + 1} Ko)")
 
 # --- Preview ---
 if csv_input_path.exists():
@@ -138,7 +144,7 @@ if csv_input_path.exists():
         df_input = None
 
     if df_input is not None:
-        with st.expander(f"Apercu du fichier ({len(df_input)} lignes)", expanded=uploaded is not None):
+        with st.expander(f"Aperçu du fichier ({len(df_input)} lignes)", expanded=uploaded is not None):
             st.dataframe(df_input.head(20), use_container_width=True, hide_index=True)
 
         # --- Run ---
@@ -182,7 +188,7 @@ if csv_input_path.exists():
         with col_dl:
             if csv_output_path.exists():
                 st.download_button(
-                    "Telecharger predictions.csv",
+                    "Télécharger predictions.csv",
                     data=csv_output_path.read_bytes(),
                     file_name=f"predictions_chantier_{ch_id}.csv",
                     mime="text/csv",
@@ -191,7 +197,7 @@ if csv_input_path.exists():
 
         # --- Results display ---
         if csv_output_path.exists():
-            st.markdown('<div class="section-header">Resultats de l\'analyse</div>',
+            st.markdown('<div class="section-header">Résultats de l\'analyse</div>',
                         unsafe_allow_html=True)
             try:
                 df_res = pd.read_csv(csv_output_path)
@@ -199,7 +205,7 @@ if csv_input_path.exists():
                 # Summary metric cards
                 counts = df_res["Score_Risque_Predit"].value_counts()
                 r_cols = st.columns(4)
-                for col, label in zip(r_cols, ["Critique", "lev", "Moyen", "Faible"]):
+                for col, label in zip(r_cols, ["Critique", "Élevé", "Moyen", "Faible"]):
                     n = int(counts.get(label, 0))
                     with col:
                         st.markdown(metric_card(label, n, risk_level=label),

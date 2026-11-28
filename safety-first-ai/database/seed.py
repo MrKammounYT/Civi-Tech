@@ -16,14 +16,19 @@ random.seed(42)
 
 
 def seed():
-    init_db()
     conn = get_connection()
-
-    #  Wipe existing data 
+    #  Drop existing tables to apply updated schema constraints 
     for tbl in ["predictions", "camera_alerts", "smartwatch_data", "alerts",
                 "travaux_workers", "travaux", "workers", "zones", "chantiers", "users"]:
-        conn.execute(f"DELETE FROM {tbl}")
+        try:
+            conn.execute(f"DROP TABLE IF EXISTS {tbl}")
+        except Exception:
+            pass
     conn.commit()
+    conn.close()
+
+    init_db()
+    conn = get_connection()
 
     #  Users 
     conn.execute(
@@ -37,7 +42,7 @@ def seed():
 
     #  Chantiers 
     chantiers_data = [
-        (user_id, "Chantier Sfax Nord",  "Sfax, Zone Industrielle", "Grutage",    "2026-01-10", "2027-04-10", "Actif",    "lev"),
+        (user_id, "Chantier Sfax Nord",  "Sfax, Zone Industrielle", "Grutage",    "2026-01-10", "2027-04-10", "Actif",    "Élevé"),
         (user_id, "Chantier Tunis Est",  "Tunis, Ariana",           "Excavation", "2025-11-01", "2027-01-01", "Actif",    "Critique"),
         (user_id, "Chantier Sousse A",   "Sousse, Centre Ville",    "Coffrage",   "2025-06-15", "2026-08-15", "Suspendu", "Moyen"),
     ]
@@ -52,11 +57,11 @@ def seed():
 
     #  Zones 
     zones_data = [
-        (ch1, "Zone Grutage",     "Grutage",     "lev",    8),
+        (ch1, "Zone Grutage",     "Grutage",     "Élevé",    8),
         (ch1, "Zone Excavation",  "Excavation",  "Moyen",   10),
-        (ch1, "Zone Scurit",    "Scurit",    "Faible",  15),
+        (ch1, "Zone Sécurité",    "Sécurité",    "Faible",  15),
         (ch2, "Zone A Hauteur",   "Hauteur",     "Critique",  5),
-        (ch2, "Zone B Accs",     "Circulation", "lev",   12),
+        (ch2, "Zone B Accès",     "Circulation", "Élevé",   12),
         (ch3, "Zone Coffrage",    "Coffrage",    "Moyen",    8),
         (ch3, "Zone Repos",       "Repos",       "Faible",  20),
     ]
@@ -69,20 +74,20 @@ def seed():
 
     #  Workers 
     workers_data = [
-        (ch1, zone_map["Zone Grutage"],    "W-001", "Ben Ali",   "Ahmed",   "Gruiste",           "Conforme"),
-        (ch1, zone_map["Zone Grutage"],    "W-002", "Trabelsi",  "Sami",    "Chef d'quipe",     "Conforme"),
+        (ch1, zone_map["Zone Grutage"],    "W-001", "Ben Ali",   "Ahmed",   "Grutier",           "Conforme"),
+        (ch1, zone_map["Zone Grutage"],    "W-002", "Trabelsi",  "Sami",    "Chef d'équipe",     "Conforme"),
         (ch1, zone_map["Zone Excavation"], "W-003", "Gharbi",    "Youssef", "Excavateur",        "NonConforme"),
-        (ch1, zone_map["Zone Excavation"], "W-004", "Bouzid",    "Mehdi",   "Manuvre",          "Conforme"),
-        (ch1, zone_map["Zone Scurit"],   "W-005", "Jendoubi",  "Karim",   "Agent scurit",    "Conforme"),
-        (ch1, zone_map["Zone Scurit"],   "W-006", "Hamdi",     "Rami",    "Technicien",        "Conforme"),
+        (ch1, zone_map["Zone Excavation"], "W-004", "Bouzid",    "Mehdi",   "Manœuvre",          "Conforme"),
+        (ch1, zone_map["Zone Sécurité"],   "W-005", "Jendoubi",  "Karim",   "Agent sécurité",    "Conforme"),
+        (ch1, zone_map["Zone Sécurité"],   "W-006", "Hamdi",     "Rami",    "Technicien",        "Conforme"),
         (ch2, zone_map["Zone A Hauteur"],  "W-007", "Saidi",     "Bilel",   "Coffreur",          "Conforme"),
         (ch2, zone_map["Zone A Hauteur"],  "W-008", "Ferchichi", "Nizar",   "Ferrailleur",       "NonConforme"),
-        (ch2, zone_map["Zone B Accs"],    "W-009", "Mabrouk",   "Tarek",   "Conducteur engins", "Conforme"),
-        (ch2, zone_map["Zone B Accs"],    "W-010", "Chaabane",  "Walid",   "Manuvre",          "Conforme"),
-        (ch2, zone_map["Zone A Hauteur"],  "W-011", "Riahi",     "Slim",    "Chef d'quipe",     "Conforme"),
+        (ch2, zone_map["Zone B Accès"],    "W-009", "Mabrouk",   "Tarek",   "Conducteur engins", "Conforme"),
+        (ch2, zone_map["Zone B Accès"],    "W-010", "Chaabane",  "Walid",   "Manœuvre",          "Conforme"),
+        (ch2, zone_map["Zone A Hauteur"],  "W-011", "Riahi",     "Slim",    "Chef d'équipe",     "Conforme"),
         (ch3, zone_map["Zone Coffrage"],   "W-012", "Ayari",     "Zied",    "Coffreur",          "Conforme"),
-        (ch3, zone_map["Zone Coffrage"],   "W-013", "Guesmi",    "Hassen",  "Manuvre",          "Conforme"),
-        (ch3, zone_map["Zone Repos"],      "W-014", "Nasr",      "Fares",   "Agent scurit",    "Conforme"),
+        (ch3, zone_map["Zone Coffrage"],   "W-013", "Guesmi",    "Hassen",  "Manœuvre",          "Conforme"),
+        (ch3, zone_map["Zone Repos"],      "W-014", "Nasr",      "Fares",   "Agent sécurité",    "Conforme"),
     ]
     conn.executemany(
         """INSERT INTO workers
@@ -95,14 +100,14 @@ def seed():
 
     #  Travaux 
     travaux_data = [
-        (ch1, "Levage poutrelles",      "Opration de levage des poutrelles du niveau 3",  "Gnie civil", 4, "lev"),
-        (ch1, "Contrle EPI",           "Vrification des quipements de protection",      "Scurit",    2, "Moyen"),
-        (ch1, "Excavation fondations",  "Creusement des fondations nord",                  "Gnie civil", 3, "lev"),
-        (ch2, "Coffrage niveau 4",      "Mise en place du coffrage au niveau 4",           "Gnie civil", 3, "Critique"),
-        (ch2, "Ferraillage",            "Pose des armatures mtalliques",                  "Gnie civil", 2, "lev"),
-        (ch2, "Inspection scurit",    "Contrle quotidien de scurit",                 "Scurit",    1, "Moyen"),
-        (ch3, "Dcoffrage",             "Oprations de dcoffrage niveau 2",               "Gnie civil", 4, "Moyen"),
-        (ch3, "Nettoyage site",         "Nettoyage et rangement du matriel",              "Scurit",    2, "Faible"),
+        (ch1, "Levage poutrelles",      "Opération de levage des poutrelles du niveau 3",  "Génie civil", 4, "Élevé"),
+        (ch1, "Contrôle EPI",           "Vérification des équipements de protection",      "Sécurité",    2, "Moyen"),
+        (ch1, "Excavation fondations",  "Creusement des fondations nord",                  "Génie civil", 3, "Élevé"),
+        (ch2, "Coffrage niveau 4",      "Mise en place du coffrage au niveau 4",           "Génie civil", 3, "Critique"),
+        (ch2, "Ferraillage",            "Pose des armatures métalliques",                  "Génie civil", 2, "Élevé"),
+        (ch2, "Inspection sécurité",    "Contrôle quotidien de sécurité",                  "Sécurité",    1, "Moyen"),
+        (ch3, "Décoffrage",             "Opérations de décoffrage niveau 2",               "Génie civil", 4, "Moyen"),
+        (ch3, "Nettoyage site",         "Nettoyage et rangement du matériel",              "Sécurité",    2, "Faible"),
     ]
     conn.executemany(
         """INSERT INTO travaux
@@ -114,19 +119,19 @@ def seed():
 
     #  Alerts 
     alert_templates = [
-        (ch1, "Smartwatch", "FC critique : 145 bpm  W-001 Ahmed Ben Ali",         "Critique", "Actif"),
-        (ch1, "Camra",     "Travailleur sans casque  Zone Grutage",              "Critique", "Actif"),
-        (ch1, "ModleIA",   "Vent > 45 km/h  Arrt grue recommand",             "lev",    "Actif"),
-        (ch1, "Smartwatch", "SpO bas : 88%  W-003 Youssef Gharbi",              "Critique", "Actif"),
-        (ch1, "ModleIA",   "CO > 800 ppm  Ventilation requise",                "lev",    "Actif"),
-        (ch2, "Camra",     "Zone grue franchie  Zone A Hauteur",                "Critique", "Actif"),
-        (ch2, "Smartwatch", "Chute dtecte  W-008 Nizar Ferchichi",             "Critique", "Actif"),
-        (ch2, "ModleIA",   "EPI manquants (3)  Niveau 4",                       "lev",    "Actif"),
-        (ch2, "Camra",     "Surpopulation Zone A  7 personnes (max 5)",         "lev",    "Rsolu"),
-        (ch2, "Smartwatch", "Temprature corporelle : 39.2C  W-007",            "Critique", "Rsolu"),
-        (ch3, "ModleIA",   "Conditions mto dgrades  Vent 38 km/h",          "Moyen",    "Rsolu"),
-        (ch3, "Camra",     "Travailleur sans gilet  Zone Coffrage",             "lev",    "Rsolu"),
-        (ch3, "Smartwatch", "FC leve : 125 bpm  W-012 Zied Ayari",            "Moyen",    "Rsolu"),
+        (ch1, "Smartwatch", "FC critique : 145 bpm — W-001 Ahmed Ben Ali",         "Critique", "Actif"),
+        (ch1, "Caméra",     "Travailleur sans casque — Zone Grutage",              "Critique", "Actif"),
+        (ch1, "Modèle IA",  "Vent > 45 km/h — Arrêt grue recommandé",             "Élevé",    "Actif"),
+        (ch1, "Smartwatch", "SpO2 bas : 88% — W-003 Youssef Gharbi",               "Critique", "Actif"),
+        (ch1, "Modèle IA",  "CO > 800 ppm — Ventilation requise",                  "Élevé",    "Actif"),
+        (ch2, "Caméra",     "Zone grue franchie — Zone A Hauteur",                 "Critique", "Actif"),
+        (ch2, "Smartwatch", "Chute détectée — W-008 Nizar Ferchichi",              "Critique", "Actif"),
+        (ch2, "Modèle IA",  "EPI manquants (3) — Niveau 4",                        "Élevé",    "Actif"),
+        (ch2, "Caméra",     "Surpopulation Zone A — 7 personnes (max 5)",          "Élevé",    "Résolu"),
+        (ch2, "Smartwatch", "Température corporelle : 39.2°C — W-007",             "Critique", "Résolu"),
+        (ch3, "Modèle IA",  "Conditions météo dégradées — Vent 38 km/h",           "Moyen",    "Résolu"),
+        (ch3, "Caméra",     "Travailleur sans gilet — Zone Coffrage",              "Élevé",    "Résolu"),
+        (ch3, "Smartwatch", "FC élevée : 125 bpm — W-012 Zied Ayari",              "Moyen",    "Résolu"),
     ]
     for i, (cid, src, desc, risk, statut) in enumerate(alert_templates):
         ts = (datetime.now() - timedelta(minutes=i * 12)).strftime("%Y-%m-%d %H:%M:%S")
@@ -162,8 +167,8 @@ def seed():
     cam_data = [
         (zone_map["Zone Grutage"],   "SANS_CASQUE",   "Critique", None),
         (zone_map["Zone Grutage"],   "ZONE_CRANE",    "Critique", None),
-        (zone_map["Zone A Hauteur"], "SURPOPULATION", "lev",    None),
-        (zone_map["Zone Excavation"],"SANS_GILET",    "lev",    None),
+        (zone_map["Zone A Hauteur"], "SURPOPULATION", "Élevé",    None),
+        (zone_map["Zone Excavation"],"SANS_GILET",    "Élevé",    None),
         (zone_map["Zone Coffrage"],  "SANS_CASQUE",   "Critique", None),
     ]
     conn.executemany(
@@ -177,7 +182,7 @@ def seed():
     #  Predictions 
     pred_data = [
         (ch1, "Grutage",    6, 39, 68, 920, 2, "Critique", 0.94),
-        (ch1, "Grutage",    4, 35, 42, 700, 1, "lev",    0.87),
+        (ch1, "Grutage",    4, 35, 42, 700, 1, "Élevé",    0.87),
         (ch1, "Excavation", 3, 28, 25, 500, 0, "Moyen",    0.82),
         (ch2, "Coffrage",   5, 41, 30, 600, 3, "Critique", 0.91),
         (ch2, "Ferraillage",2, 32, 18, 420, 0, "Moyen",    0.79),

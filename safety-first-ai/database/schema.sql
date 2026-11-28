@@ -15,8 +15,8 @@ CREATE TABLE IF NOT EXISTS chantiers (
     type_travaux TEXT,
     date_debut DATE,
     date_fin DATE,
-    statut TEXT CHECK(statut IN ('Actif','Suspendu','Termine')) DEFAULT 'Actif',
-    score_risque_global TEXT CHECK(score_risque_global IN ('Faible','Moyen','lev','Critique')) DEFAULT 'Faible'
+    statut TEXT CHECK(statut IN ('Actif','Suspendu','Termine','Terminé')) DEFAULT 'Actif',
+    score_risque_global TEXT CHECK(score_risque_global IN ('Faible','Moyen','Élevé','Elev','lev','Critique')) DEFAULT 'Faible'
 );
 
 CREATE TABLE IF NOT EXISTS zones (
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS zones (
     chantier_id INTEGER REFERENCES chantiers(id),
     nom TEXT NOT NULL,
     type TEXT,
-    niveau_danger TEXT CHECK(niveau_danger IN ('Faible','Moyen','lev','Critique')) DEFAULT 'Faible',
+    niveau_danger TEXT CHECK(niveau_danger IN ('Faible','Moyen','Élevé','Elev','lev','Critique')) DEFAULT 'Faible',
     capacite_max INTEGER DEFAULT 10
 );
 
@@ -46,8 +46,8 @@ CREATE TABLE IF NOT EXISTS travaux (
     description TEXT,
     categorie TEXT,
     effectif INTEGER DEFAULT 1,
-    statut TEXT CHECK(statut IN ('EnCours','Terminee','Suspendue')) DEFAULT 'EnCours',
-    risk_level TEXT CHECK(risk_level IN ('Faible','Moyen','lev','Critique')) DEFAULT 'Faible'
+    statut TEXT CHECK(statut IN ('EnCours','Terminee','Terminée','Suspendue')) DEFAULT 'EnCours',
+    risk_level TEXT CHECK(risk_level IN ('Faible','Moyen','Élevé','Elev','lev','Critique')) DEFAULT 'Faible'
 );
 
 CREATE TABLE IF NOT EXISTS travaux_workers (
@@ -59,10 +59,10 @@ CREATE TABLE IF NOT EXISTS travaux_workers (
 CREATE TABLE IF NOT EXISTS alerts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     chantier_id INTEGER REFERENCES chantiers(id),
-    source TEXT CHECK(source IN ('Smartwatch','Camra','ModleIA')),
+    source TEXT CHECK(source IN ('Smartwatch','Caméra','Camra','Modèle IA','ModleIA')),
     description TEXT,
-    risk_level TEXT CHECK(risk_level IN ('Faible','Moyen','lev','Critique')),
-    statut TEXT CHECK(statut IN ('Actif','Rsolu')) DEFAULT 'Actif',
+    risk_level TEXT CHECK(risk_level IN ('Faible','Moyen','Élevé','Elev','lev','Critique')),
+    statut TEXT CHECK(statut IN ('Actif','Résolu','Rsolu')) DEFAULT 'Actif',
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -82,9 +82,9 @@ CREATE TABLE IF NOT EXISTS camera_alerts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     zone_id INTEGER REFERENCES zones(id),
     violation_type TEXT CHECK(violation_type IN ('SANS_CASQUE','SANS_GILET','ZONE_CRANE','SURPOPULATION')),
-    risk_level TEXT CHECK(risk_level IN ('Moyen','lev','Critique')),
+    risk_level TEXT CHECK(risk_level IN ('Faible','Moyen','Élevé','Elev','lev','Critique')),
     screenshot_path TEXT,
-    statut TEXT CHECK(statut IN ('Actif','Rsolu')) DEFAULT 'Actif',
+    statut TEXT CHECK(statut IN ('Actif','Résolu','Rsolu')) DEFAULT 'Actif',
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS predictions (
     vent REAL,
     co2 REAL,
     epi_manquants INTEGER,
-    score_risque_predicted TEXT,
+    score_risque_predicted TEXT CHECK(score_risque_predicted IN ('Faible','Moyen','Élevé','Elev','lev','Critique')),
     confidence REAL,
     shap_explanation TEXT,
     validation_terrain TEXT CHECK(validation_terrain IN ('Conforme','NonConforme','EnAttente')) DEFAULT 'EnAttente',

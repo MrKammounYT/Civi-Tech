@@ -1,17 +1,30 @@
-pandas>=3.0.2
-numpy>=2.4.4
+# Web Application & UI
+streamlit>=1.32.0,<2.0.0
+streamlit-autorefresh>=1.0.1
+plotly>=5.18.0
+
+# Security & Utilities
+bcrypt>=4.0.0
+python-dotenv>=1.0.0
+
+# Data Science & Machine Learning
+numpy>=1.24.0,<2.1.0
+pandas>=2.0.0,<3.0.0
 scikit-learn>=1.3.0
-xgboost>=3.2.0
-shap>=0.51.0
+xgboost>=2.0.0,<3.0.0
+shap>=0.44.0
 matplotlib>=3.7.0
 seaborn>=0.13.0
-plotly>=5.18.0
-streamlit>=1.32.0
-opencv-python>=4.9.0
-ultralytics>=8.0.0
-transformers>=4.38.0
-torch>=2.2.0
-fpdf2>=2.7.0
-openpyxl>=3.1.0
+
+# Computer Vision & Deep Learning
+opencv-python>=4.8.0
+ultralytics>=8.1.0
+torch>=2.0.0
+
+# Biometrics Simulator & Networking
+websockets>=12.0
+
+# Jupyter Notebook & Data Processing
 jupyter>=1.0.0
 ipykernel>=6.0.0
+openpyxl>=3.1.0

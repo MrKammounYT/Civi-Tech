@@ -13,7 +13,7 @@ with col:
             A7Mini TN
         </div>
         <div style='font-size:0.88rem; color:#9B9690; margin-top:0.4rem'>
-            Plateforme de scurit chantier  ISET Sfax 2026
+            Plateforme de sécurité chantier — ISET Sfax 2026
         </div>
     </div>
     """, unsafe_allow_html=True)

@@ -4,7 +4,9 @@ from components.style import RISK_COLORS
 def risk_badge(level):
     cls = {
         "Critique": "badge-critique",
-        "lev":    "badge-eleve",
+        "Élevé":    "badge-eleve",
+        "Elev":     "badge-eleve",
+        "lev":      "badge-eleve",
         "Moyen":    "badge-moyen",
         "Faible":   "badge-faible",
     }.get(level, "badge-faible")
@@ -30,7 +32,7 @@ def metric_card(label, value, sublabel=None, risk_level=None):
 def chantier_card(chantier, alert_count=0, worker_count=0):
     badge = risk_badge(chantier.get("score_risque_global", "Faible"))
     statut = chantier.get("statut", "Actif")
-    statut_color = {"Actif": "#1D9E75", "Suspendu": "#EF9F27", "Termin": "#9B9690"}.get(statut, "#9B9690")
+    statut_color = {"Actif": "#1D9E75", "Suspendu": "#EF9F27", "Terminé": "#9B9690", "Termine": "#9B9690", "Termin": "#9B9690"}.get(statut, "#9B9690")
     return f"""
     <div class="chantier-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem">
@@ -124,14 +126,18 @@ def smartwatch_card(worker, vitals, status):
 
     risk_colors = {
         "Critique": ("#E24B4A", "#FCEBEB", "#A32D2D"),
-        "lev":    ("#D85A30", "#FAECE7", "#993C1D"),
+        "Élevé":    ("#D85A30", "#FAECE7", "#993C1D"),
+        "Elev":     ("#D85A30", "#FAECE7", "#993C1D"),
+        "lev":      ("#D85A30", "#FAECE7", "#993C1D"),
         "Moyen":    ("#EF9F27", "#FAEEDA", "#854F0B"),
         "Faible":   ("#1D9E75", "#FFFFFF", "#0F6E56"),
     }
     border_c, bg_c, text_c = risk_colors.get(status, ("#E0DDD6", "#FFFFFF", "#1A1916"))
     badge_bg, badge_tc = {
         "Critique": ("#FCEBEB", "#A32D2D"),
-        "lev":    ("#FAECE7", "#993C1D"),
+        "Élevé":    ("#FAECE7", "#993C1D"),
+        "Elev":     ("#FAECE7", "#993C1D"),
+        "lev":      ("#FAECE7", "#993C1D"),
         "Moyen":    ("#FAEEDA", "#854F0B"),
         "Faible":   ("#E1F5EE", "#0F6E56"),
     }.get(status, ("#E1F5EE", "#0F6E56"))
@@ -140,7 +146,7 @@ def smartwatch_card(worker, vitals, status):
     fall_html = (
         f'<div style="background:#FCEBEB;color:#A32D2D;font-size:0.7rem;font-weight:700;'
         f'border-radius:6px;padding:0.25rem 0.55rem;margin-bottom:0.45rem;text-align:center">'
-        f'ALERTE CHUTE DETECTEE</div>'
+        f'ALERTE CHUTE DÉTECTÉE</div>'
     ) if fall else ""
 
     def vital_row(label, value, color):
@@ -170,7 +176,7 @@ def smartwatch_card(worker, vitals, status):
         f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem 0.6rem">'
         f'{vital_row("FC", f"{hr} bpm", hr_c)}'
         f'{vital_row("SpO2", f"{o2}%", o2_c)}'
-        f'{vital_row("Temp", f"{temp} C", temp_c)}'
+        f'{vital_row("Temp", f"{temp} °C", temp_c)}'
         f'{vital_row("FR", f"{br} /min", br_c)}'
         f'</div>'
         f'<div style="margin-top:0.55rem;display:flex;justify-content:space-between;'
@@ -185,10 +191,10 @@ def smartwatch_card(worker, vitals, status):
 
 def alert_row(alert):
     level = alert.get("risk_level", "Faible")
-    cls   = {"Critique": "alert-critique", "lev": "alert-eleve",
+    cls   = {"Critique": "alert-critique", "Élevé": "alert-eleve", "Elev": "alert-eleve", "lev": "alert-eleve",
              "Moyen": "alert-moyen", "Faible": "alert-faible"}.get(level, "alert-faible")
     badge = risk_badge(level)
-    icon  = {"Smartwatch": "SW", "Camra": "CAM", "ModleIA": "IA"}.get(alert.get("source", ""), "")
+    icon  = {"Smartwatch": "SW", "Caméra": "CAM", "Camra": "CAM", "Modèle IA": "IA", "ModleIA": "IA"}.get(alert.get("source", ""), "")
     ts    = str(alert.get("timestamp", ""))[:16]
     return f"""
     <div class="alert-row {cls}">

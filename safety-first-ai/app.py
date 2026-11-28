@@ -22,7 +22,7 @@ pages = {
         st.Page("pages/dashboard.py", title="Dashboard", icon=":material/dashboard:"),
     ],
     "Chantier": [
-        st.Page("pages/chantier_overview.py", title="Vue gnrale", icon=":material/apartment:"),
+        st.Page("pages/chantier_overview.py", title="Vue générale", icon=":material/apartment:"),
         st.Page("pages/chantier_workers.py",  title="Workers",      icon=":material/people:"),
         st.Page("pages/chantier_zones.py",    title="Zones",        icon=":material/map:"),
         st.Page("pages/chantier_travaux.py",  title="Travaux",      icon=":material/task:"),

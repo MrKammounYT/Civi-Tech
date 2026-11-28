@@ -1,7 +1,17 @@
+import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = "data/safety_first.db"
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+def _get_db_path():
+    env_path = os.getenv("DB_PATH")
+    if env_path:
+        return env_path
+    target = BASE_DIR / "data" / "safety_first.db"
+    return str(target)
+
+DB_PATH = _get_db_path()
 
 
 def get_connection():
@@ -15,7 +25,7 @@ def _rows(cursor):
 
 
 def init_db():
-    Path("data").mkdir(exist_ok=True)
+    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
     schema = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
     with get_connection() as conn:
         conn.executescript(schema)

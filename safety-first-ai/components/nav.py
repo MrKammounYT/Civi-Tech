@@ -1,7 +1,7 @@
 import streamlit as st
 
 _TABS = [
-    ("Vue generale", "pages/chantier_overview.py"),
+    ("Vue générale", "pages/chantier_overview.py"),
     ("Workers",      "pages/chantier_workers.py"),
     ("Zones",        "pages/chantier_zones.py"),
     ("Travaux",      "pages/chantier_travaux.py"),
@@ -9,8 +9,9 @@ _TABS = [
 
 _BADGE_CLS = {
     "Critique": "badge-critique",
-    "Elev":    "badge-eleve",
-    "lev":    "badge-eleve",
+    "Élevé":    "badge-eleve",
+    "Elev":     "badge-eleve",
+    "lev":      "badge-eleve",
     "Moyen":    "badge-moyen",
     "Faible":   "badge-faible",
 }
@@ -32,7 +33,7 @@ def chantier_topbar(ch, current):
     col_back, col_title, col_out = st.columns([1.5, 6, 1.5])
 
     with col_back:
-        if st.button(" Tableau de bord", use_container_width=True):
+        if st.button("← Tableau de bord", use_container_width=True):
             st.session_state.pop("selected_chantier_id", None)
             st.switch_page("pages/dashboard.py")
 
@@ -48,7 +49,7 @@ def chantier_topbar(ch, current):
         )
 
     with col_out:
-        if st.button("Deconnexion", use_container_width=True):
+        if st.button("Déconnexion", use_container_width=True):
             for k in list(st.session_state.keys()):
                 del st.session_state[k]
             st.switch_page("pages/login.py")

@@ -51,7 +51,7 @@ def get_worker_status(vitals: dict) -> str:
     if fall or hr > 130 or o2 < 91 or temp > 38.5 or br > 25:
         return "Critique"
     if hr > 100 or o2 < 95 or temp > 37.5 or br > 20:
-        return "lev"
+        return "Élevé"
     if hr > 90 or temp > 37.2:
         return "Moyen"
     return "Faible"

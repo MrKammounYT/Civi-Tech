@@ -4,9 +4,21 @@ Falls back to rule-based logic when the model file is not found.
 """
 import os
 import pickle
+from pathlib import Path
 import pandas as pd
 
-MODEL_PATH = "models/xgboost_model.pkl"
+def _find_model():
+    candidates = [
+        Path(__file__).resolve().parent.parent / "models" / "xgboost_model.pkl",
+        Path("models/xgboost_model.pkl"),
+        Path("../models/xgboost_model.pkl"),
+    ]
+    for p in candidates:
+        if p.exists():
+            return str(p)
+    return "models/xgboost_model.pkl"
+
+MODEL_PATH = _find_model()
 _model = None
 
 
@@ -67,16 +79,18 @@ def _rule_based(f: dict):
     if eff > 35:           score += 1
 
     if score >= 6:   return "Critique", round(0.75 + min(score, 10) * 0.02, 2), {}
-    if score >= 4:   return "lev",    round(0.70 + score * 0.02, 2), {}
+    if score >= 4:   return "Élevé",    round(0.70 + score * 0.02, 2), {}
     if score >= 2:   return "Moyen",    round(0.65 + score * 0.02, 2), {}
     return "Faible", round(0.80 + (2 - score) * 0.05, 2), {}
 
 
 RECOMMENDATIONS = {
-    "Critique": "Arrt immdiat recommand. Corriger tous les EPI manquants, vrifier les conditions mto et rduire l'effectif.",
-    "lev":    "Intervention corrective urgente. Renforcer les EPI, surveiller la mto et limiter l'exposition.",
-    "Moyen":    "Mesures prventives requises. Vrifier les EPI et adapter les horaires selon la mto.",
-    "Faible":   "Conditions acceptables. Maintenir la vigilance et les contrles priodiques.",
+    "Critique": "Arrêt immédiat recommandé. Corriger tous les EPI manquants, vérifier les conditions météo et réduire l'effectif.",
+    "Élevé":    "Intervention corrective urgente. Renforcer les EPI, surveiller la météo et limiter l'exposition.",
+    "Elev":     "Intervention corrective urgente. Renforcer les EPI, surveiller la météo et limiter l'exposition.",
+    "lev":      "Intervention corrective urgente. Renforcer les EPI, surveiller la météo et limiter l'exposition.",
+    "Moyen":    "Mesures préventives requises. Vérifier les EPI et adapter les horaires selon la météo.",
+    "Faible":   "Conditions acceptables. Maintenir la vigilance et les contrôles périodiques.",
 }
 
 
@@ -108,7 +122,7 @@ def predict_csv(df_input: pd.DataFrame) -> pd.DataFrame:
         results.append({
             "Score_Risque_Predit": label,
             "Confiance":          round(confidence, 2),
-            "Recommandation":     RECOMMENDATIONS[label],
+            "Recommandation":     RECOMMENDATIONS.get(label, "Mesures de sécurité requises."),
         })
 
     df_out = df_input.copy()

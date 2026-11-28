@@ -2,12 +2,14 @@ import streamlit as st
 
 RISK_COLORS = {
     "Critique": "#E24B4A",
-    "lev":    "#D85A30",
+    "Élevé":    "#D85A30",
+    "Elev":     "#D85A30",
+    "lev":      "#D85A30",
     "Moyen":    "#EF9F27",
     "Faible":   "#1D9E75",
 }
 
-RISK_ORDER = ["Faible", "Moyen", "lev", "Critique"]
+RISK_ORDER = ["Faible", "Moyen", "Élevé", "Critique"]
 
 
 def inject_css():

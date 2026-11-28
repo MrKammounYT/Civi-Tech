@@ -37,7 +37,7 @@ def risk_distribution_chart(alerts):
 
 
 def worker_vitals_chart(vitals_history, metric):
-    labels = {"heart_rate": "FC (bpm)", "oxygen_level": "SpO (%)", "body_temperature": "Temprature (C)"}
+    labels = {"heart_rate": "FC (bpm)", "oxygen_level": "SpO2 (%)", "body_temperature": "Température (°C)"}
     colors = {"heart_rate": "#E24B4A",  "oxygen_level": "#00B4D8",  "body_temperature": "#EF9F27"}
 
     pts = list(reversed(vitals_history))
@@ -107,7 +107,7 @@ def shap_bar_chart(shap_values, feature_names):
 
 
 def chantier_risk_gauge(score_global):
-    score_map = {"Faible": 15, "Moyen": 42, "lev": 68, "Critique": 88}
+    score_map = {"Faible": 15, "Moyen": 42, "Élevé": 68, "Elev": 68, "lev": 68, "Critique": 88}
     score = score_map.get(score_global, 15)
     color = RISK_COLORS.get(score_global, "#1D9E75")
 

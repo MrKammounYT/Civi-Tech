@@ -14,41 +14,54 @@ warnings.filterwarnings("ignore")
 RANDOM_STATE = 42
 np.random.seed(RANDOM_STATE)
 
-MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "xgboost_model.pkl")
+def _find_model():
+    candidates = [
+        os.path.join(os.path.dirname(__file__), "..", "models", "xgboost_model.pkl"),
+        os.path.join("models", "xgboost_model.pkl"),
+        os.path.join("..", "models", "xgboost_model.pkl"),
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    return candidates[0]
 
-RISK_LABELS = {0: "Faible", 1: "Moyen", 2: "lev", 3: "Critique"}
+MODEL_PATH = _find_model()
+
+RISK_LABELS = {0: "Faible", 1: "Moyen", 2: "Élevé", 3: "Critique"}
 
 RECOMMENDATIONS = {
-    "Critique": "Arrt immdiat recommand. Corriger tous les EPI manquants, vrifier les conditions mto et rduire l'effectif.",
-    "lev":    "Intervention corrective urgente. Renforcer les EPI, surveiller la mto et limiter l'exposition.",
-    "Moyen":    "Mesures prventives requises. Vrifier les EPI et adapter les horaires selon la mto.",
-    "Faible":   "Conditions acceptables. Maintenir la vigilance et les contrles priodiques.",
+    "Critique": "Arrêt immédiat recommandé. Corriger tous les EPI manquants, vérifier les conditions météo et réduire l'effectif.",
+    "Élevé":    "Intervention corrective urgente. Renforcer les EPI, surveiller la météo et limiter l'exposition.",
+    "Elev":     "Intervention corrective urgente. Renforcer les EPI, surveiller la météo et limiter l'exposition.",
+    "lev":      "Intervention corrective urgente. Renforcer les EPI, surveiller la météo et limiter l'exposition.",
+    "Moyen":    "Mesures préventives requises. Vérifier les EPI et adapter les horaires selon la météo.",
+    "Faible":   "Conditions acceptables. Maintenir la vigilance et les contrôles périodiques.",
 }
 
 
 def bin_score(score):
-    """Bin numeric Score_Risque (0-100) into 4 labels  same logic as notebook."""
+    """Bin numeric Score_Risque (0-100) into 4 labels — same logic as notebook."""
     if pd.isna(score):
         return None
     if score >= 90:
         return "Critique"
     if score >= 70:
-        return "lev"
+        return "Élevé"
     if score >= 50:
         return "Moyen"
     return "Faible"
 
 
 def infer_label_from_text(text):
-    """Infer risk label from Rapport_inspection text  same as notebook."""
+    """Infer risk label from Rapport_inspection text — same as notebook."""
     if not isinstance(text, str):
         return None
     t = text.lower()
-    if "critique" in t or "arrt immdiat" in t:
+    if "critique" in t or "arrêt immédiat" in t or "arrt immdiat" in t:
         return "Critique"
-    if "lev" in t or "urgente" in t:
-        return "lev"
-    if "modr" in t or "moyen" in t or "prventives" in t:
+    if "élevé" in t or "eleve" in t or "lev" in t or "urgente" in t:
+        return "Élevé"
+    if "modéré" in t or "modr" in t or "moyen" in t or "préventives" in t or "prventives" in t:
         return "Moyen"
     if "faible" in t or "satisfaisant" in t or "acceptable" in t:
         return "Faible"
@@ -120,7 +133,7 @@ def rule_based_predict(row):
     if eff > 35:           score += 1
 
     if score >= 6:   return "Critique", round(0.75 + min(score, 10) * 0.02, 2)
-    if score >= 4:   return "lev",    round(0.70 + score * 0.02, 2)
+    if score >= 4:   return "Élevé",    round(0.70 + score * 0.02, 2)
     if score >= 2:   return "Moyen",    round(0.65 + score * 0.02, 2)
     return "Faible", round(0.80 + (2 - score) * 0.05, 2)
 

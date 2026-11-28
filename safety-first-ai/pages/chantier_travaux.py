@@ -19,7 +19,7 @@ ch    = get_chantier(ch_id)
 if not ch:
     st.switch_page("pages/dashboard.py")
 
-RISK_OPTIONS = ["Faible", "Moyen", "lev", "Critique"]
+RISK_OPTIONS = ["Faible", "Moyen", "Élevé", "Critique"]
 
 chantier_topbar(ch, "pages/chantier_travaux.py")
 
@@ -33,7 +33,7 @@ workers    = get_workers(ch_id)
 worker_map = {w["id"]: f"{w['prenom']} {w['nom']}" for w in workers}
 
 if not travaux:
-    st.info("Aucun travail enregistr pour ce chantier.")
+    st.info("Aucun travail enregistré pour ce chantier.")
 else:
     # Group by category
     categories: dict[str, list] = {}
@@ -53,7 +53,7 @@ else:
                 f'<span style="background:#F1EFE8;border-radius:12px;padding:1px 8px;'
                 f'font-size:0.7rem;margin-right:3px">{n}</span>'
                 for n in t_w_names
-            ]) or "<span style='font-size:0.72rem;color:#C0BDB8'>Aucun travailleur assign</span>"
+            ]) or "<span style='font-size:0.72rem;color:#C0BDB8'>Aucun travailleur assigné</span>"
 
             col_info, col_eff, col_risk, col_btn = st.columns([4, 1, 1, 1])
             with col_info:
@@ -80,7 +80,7 @@ else:
                     st.session_state[edit_key] = not st.session_state.get(edit_key, False)
 
             if st.session_state.get(f"edit_{t['id']}", False):
-                with st.expander(f"Modifier  {t['nom']}", expanded=True):
+                with st.expander(f"Modifier — {t['nom']}", expanded=True):
                     new_eff  = st.number_input("Effectif", min_value=0,
                                                value=int(t.get("effectif", 1)),
                                                key=f"eff_{t['id']}")
@@ -89,7 +89,7 @@ else:
                                             key=f"risk_{t['id']}")
                     current_ids = [w["id"] for w in t_workers]
                     selected    = st.multiselect(
-                        "Travailleurs assigns",
+                        "Travailleurs assignés",
                         options=list(worker_map.keys()),
                         default=current_ids,
                         format_func=lambda x: worker_map.get(x, str(x)),
@@ -101,7 +101,7 @@ else:
                             assign_worker_to_travail(t["id"], wid)
                         for wid in set(current_ids) - set(selected):
                             remove_worker_from_travail(t["id"], wid)
-                        st.success("Travail mis  jour.")
+                        st.success("Travail mis à jour.")
                         st.rerun()
 
 #  New travail 
@@ -111,16 +111,16 @@ with st.expander("+ Nouveau travail"):
         c1, c2 = st.columns(2)
         with c1:
             nom_t = st.text_input("Nom du travail")
-            cat   = st.selectbox("Catgorie",
-                                  ["Gnie civil", "Scurit", "Logistique", "lectricit", "Autre"])
+            cat   = st.selectbox("Catégorie",
+                                  ["Génie civil", "Sécurité", "Logistique", "Électricité", "Autre"])
         with c2:
             desc   = st.text_area("Description", height=80)
             risk_t = st.selectbox("Niveau de risque", RISK_OPTIONS)
         eff_t = st.number_input("Effectif", min_value=1, value=2)
-        if st.form_submit_button("Crer le travail", type="primary"):
+        if st.form_submit_button("Créer le travail", type="primary"):
             if nom_t.strip():
                 create_travail(ch_id, nom_t.strip(), desc, cat, int(eff_t), risk_t)
-                st.success(f"Travail  {nom_t}  cr.")
+                st.success(f"Travail « {nom_t} » créé.")
                 st.rerun()
             else:
                 st.warning("Le nom du travail est obligatoire.")
@@ -135,23 +135,23 @@ if csv_input_path.exists():
     st.markdown(
         "<div style='font-size:0.82rem;color:#6B6860;margin-bottom:0.75rem'>"
         "Ce chantier dispose deja d'un fichier CSV. "
-        "Lancez l'analyse depuis la <b>Vue gnrale</b>.</div>",
+        "Lancez l'analyse depuis la <b>Vue générale</b>.</div>",
         unsafe_allow_html=True,
     )
 else:
     st.markdown(
         "<div style='font-size:0.82rem;color:#9B9690;margin-bottom:0.75rem'>"
-        "Aucun fichier CSV import. Vous pouvez gnrer un fichier d'analyse "
-        " partir des travaux saisis ci-dessus.</div>",
+        "Aucun fichier CSV importé. Vous pouvez générer un fichier d'analyse "
+        "à partir des travaux saisis ci-dessus.</div>",
         unsafe_allow_html=True,
     )
 
     col_gen, col_ai = st.columns(2)
     with col_gen:
-        if st.button("Generer CSV depuis les travaux", use_container_width=True):
-            st.info("Fonctionnalite en cours de developpement - disponible prochainement.")
+        if st.button("Générer CSV depuis les travaux", use_container_width=True):
+            st.info("Fonctionnalité en cours de développement — disponible prochainement.")
     with col_ai:
         if st.button("Lancer l'analyse IA", use_container_width=True,
                      disabled=not travaux,
                      help="Ajoutez des travaux d'abord" if not travaux else ""):
-            st.info("Fonctionnalite en cours de developpement - disponible prochainement.")
+            st.info("Fonctionnalité en cours de développement — disponible prochainement.")

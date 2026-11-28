@@ -12,14 +12,14 @@ VIOLATION_TYPES = ["SANS_CASQUE", "SANS_GILET", "ZONE_CRANE", "SURPOPULATION"]
 
 RISK_MAP = {
     "SANS_CASQUE":   "Critique",
-    "SANS_GILET":    "lev",
+    "SANS_GILET":    "Élevé",
     "ZONE_CRANE":    "Critique",
-    "SURPOPULATION": "lev",
+    "SURPOPULATION": "Élevé",
 }
 
 VIOLATION_LABELS = {
     "SANS_CASQUE":   "Sans casque",
-    "SANS_GILET":    "Sans gilet reflechissant",
+    "SANS_GILET":    "Sans gilet réfléchissant",
     "ZONE_CRANE":    "Zone grue franchie",
     "SURPOPULATION": "Surpopulation zone",
 }
@@ -27,7 +27,9 @@ VIOLATION_LABELS = {
 # BGR colours for annotations
 _COLORS = {
     "Critique": (62,  75, 226),
-    "lev":    (30, 144, 230),
+    "Élevé":    (30, 144, 230),
+    "Elev":     (30, 144, 230),
+    "lev":      (30, 144, 230),
     "Moyen":    (39, 159, 239),
     "Faible":   (75, 158,  29),
 }
