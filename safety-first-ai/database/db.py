@@ -222,7 +222,7 @@ def get_all_alerts(user_id):
                ORDER BY
                  CASE a.risk_level
                    WHEN 'Critique' THEN 1
-                   WHEN 'lev'    THEN 2
+                   WHEN 'Élevé'  THEN 2
                    WHEN 'Moyen'    THEN 3
                    ELSE 4
                  END,
@@ -243,7 +243,7 @@ def create_alert(chantier_id, source, description, risk_level):
 def resolve_alert(alert_id):
     with get_connection() as conn:
         conn.execute(
-            "UPDATE alerts SET statut = 'Rsolu' WHERE id = ?", (alert_id,)
+            "UPDATE alerts SET statut = 'Résolu' WHERE id = ?", (alert_id,)
         )
 
 
